@@ -1,0 +1,86 @@
+:root {
+  --ink: #f2f4ff;
+  --ink-dim: rgba(232, 236, 255, .62);
+  --glass: rgba(18, 20, 38, .42);
+  --glass-line: rgba(255, 255, 255, .14);
+  --accent: #8b7cff;
+  --accent2: #38e1c6;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0; overflow: hidden; color: var(--ink);
+  font: 16px/1.45 system-ui, "Segoe UI", Roboto, sans-serif;
+  background: #070816;
+  display: flex; flex-direction: column;
+}
+#stars { position: fixed; inset: 0; width: 100%; height: 100%; }
+.aurora { position: fixed; inset: -20%; filter: blur(2px); }
+.blob { position: absolute; border-radius: 50%; opacity: .55; will-change: transform; }
+.b1 { width: 55vmax; height: 55vmax; left: -12%; top: -22%;
+      background: radial-gradient(circle at 35% 35%, #6d5cff, transparent 65%); animation: drift1 26s ease-in-out infinite alternate; }
+.b2 { width: 48vmax; height: 48vmax; right: -14%; top: 8%;
+      background: radial-gradient(circle at 60% 40%, #0fb9a8, transparent 65%); animation: drift2 32s ease-in-out infinite alternate; }
+.b3 { width: 42vmax; height: 42vmax; left: 28%; bottom: -28%;
+      background: radial-gradient(circle at 50% 50%, #ff5c8a, transparent 65%); opacity: .38; animation: drift3 38s ease-in-out infinite alternate; }
+@keyframes drift1 { to { transform: translate(9vmax, 6vmax) scale(1.15); } }
+@keyframes drift2 { to { transform: translate(-8vmax, 9vmax) scale(.9); } }
+@keyframes drift3 { to { transform: translate(-6vmax, -7vmax) scale(1.2); } }
+.vignette { position: fixed; inset: 0; background: radial-gradient(120% 90% at 50% 40%, transparent 55%, rgba(2, 3, 10, .55)); }
+
+body.no-motion .blob, body.no-motion #stars { animation: none; display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .blob { animation: none; }
+}
+
+.topbar { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center; padding: 18px 26px; }
+.brand { font-weight: 700; letter-spacing: .35em; text-transform: lowercase; color: var(--ink-dim); }
+.moon { display: inline-block; width: .8em; height: .8em; border-radius: 50%; vertical-align: -.08em;
+        box-shadow: .28em .1em 0 0 var(--accent2); transform: rotate(-25deg); }
+.ghostbtn { font: inherit; font-size: .8rem; color: var(--ink-dim); background: var(--glass);
+  border: 1px solid var(--glass-line); border-radius: 999px; padding: .35rem .8rem; cursor: pointer;
+  backdrop-filter: blur(10px); transition: color .18s, border-color .18s, transform .18s; }
+.ghostbtn:hover { color: var(--ink); border-color: rgba(255,255,255,.35); transform: translateY(-1px); }
+.ghostbtn[aria-pressed="true"] { color: #0b0d1d; background: var(--accent2); border-color: transparent; }
+
+.center { position: relative; z-index: 2; flex: 1; display: flex; flex-direction: column; align-items: center;
+          justify-content: center; gap: 14px; padding: 0 20px 40px; text-align: center; }
+.greeting { margin: 0; font-size: 1.05rem; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-dim); animation: rise .7s ease both; }
+.clock { margin: 0; font-size: clamp(4rem, 13vw, 8.5rem); font-weight: 200; letter-spacing: -.02em; line-height: 1;
+         text-shadow: 0 8px 40px rgba(90, 80, 255, .45); animation: rise .7s .08s ease both; }
+.dateline { margin: 0; color: var(--ink-dim); animation: rise .7s .16s ease both; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+
+.search { display: flex; align-items: center; gap: 10px; width: min(620px, 92vw); margin-top: 18px;
+  background: var(--glass); border: 1px solid var(--glass-line); border-radius: 999px; padding: 6px 20px 6px 14px;
+  backdrop-filter: blur(14px); box-shadow: 0 18px 50px rgba(0,0,0,.35); transition: border-color .18s, box-shadow .18s; animation: rise .7s .24s ease both; }
+.search:focus-within { border-color: var(--accent2); box-shadow: 0 0 0 4px rgba(56, 225, 198, .16), 0 18px 50px rgba(0,0,0,.4); }
+.search-icon { color: var(--accent2); font-size: 1.25rem; }
+.search input { flex: 1; font: inherit; font-size: 1.05rem; color: var(--ink); background: transparent; border: 0; outline: 0; padding: 10px 0; }
+.search input::placeholder { color: var(--ink-dim); }
+
+.tiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 26px; max-width: 760px; animation: rise .7s .32s ease both; }
+.tile { position: relative; width: 76px; height: 76px; border-radius: 22px; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 4px; text-decoration: none; color: var(--ink);
+  background: var(--glass); border: 1px solid var(--glass-line); backdrop-filter: blur(12px);
+  transition: transform .18s, border-color .18s; }
+.tile:hover, .tile:focus-visible { transform: translateY(-4px) scale(1.04); border-color: rgba(255,255,255,.4); outline: none; }
+.tile .glyph { font-size: 1.5rem; font-weight: 700; width: 1.6em; height: 1.6em; border-radius: 14px; display: grid; place-items: center; color: #fff; }
+.tile .name { font-size: .68rem; color: var(--ink-dim); max-width: 68px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tile .del { position: absolute; top: -8px; right: -8px; width: 22px; height: 22px; border-radius: 50%; border: 0;
+  background: #ff5c8a; color: #fff; font-size: .8rem; line-height: 1; cursor: pointer; display: none; }
+body.editing .tile .del { display: block; }
+.tile-actions { display: flex; gap: 10px; margin-top: 14px; animation: rise .7s .4s ease both; }
+.addform { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; justify-content: center; }
+.addform input, .addform button { font: inherit; font-size: .9rem; border-radius: 999px; padding: .45rem .9rem; }
+.addform input { background: var(--glass); border: 1px solid var(--glass-line); color: var(--ink); backdrop-filter: blur(10px); }
+.addform button { background: var(--accent); color: #fff; border: 0; cursor: pointer; }
+.addform button[type="button"] { background: transparent; color: var(--ink-dim); border: 1px solid var(--glass-line); }
+
+.focusline { margin: 30px 0 0; color: var(--ink-dim); font-size: .9rem; animation: rise .7s .48s ease both; }
+.focus-label { letter-spacing: .12em; text-transform: uppercase; font-size: .72rem; margin-right: 10px; }
+#focusInput { font: inherit; color: var(--ink); background: transparent; border: 0; border-bottom: 1px dashed rgba(255,255,255,.3);
+  padding: 2px 4px; width: 280px; text-align: center; }
+#focusInput:focus { outline: none; border-bottom-color: var(--accent2); }
+.foot { position: relative; z-index: 2; text-align: center; padding: 14px; font-size: .72rem; color: rgba(232,236,255,.35); }

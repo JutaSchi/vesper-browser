@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New Tab</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="stars" aria-hidden="true"></canvas>
+  <div class="aurora" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <span class="brand"><span class="moon" aria-hidden="true"></span> vesper</span>
+    <button id="animToggle" class="ghostbtn" type="button" title="Toggle animation">✦ motion</button>
+  </header>
+
+  <main class="center">
+    <p id="greeting" class="greeting">Good evening</p>
+    <h1 id="clock" class="clock">--:--</h1>
+    <p id="dateLine" class="dateline"></p>
+
+    <form id="searchForm" class="search" action="https://duckduckgo.com/" method="get" role="search">
+      <span class="search-icon" aria-hidden="true">⌕</span>
+      <input id="searchInput" name="q" type="search" autocomplete="off" spellcheck="false"
+             placeholder="Search privately…  ( press / )" aria-label="Search">
+    </form>
+
+    <section aria-label="Shortcuts">
+      <div id="tiles" class="tiles"></div>
+      <div class="tile-actions">
+        <button id="addToggle" class="ghostbtn" type="button">+ Add shortcut</button>
+        <button id="editToggle" class="ghostbtn" type="button" aria-pressed="false">Edit</button>
+      </div>
+      <form id="addForm" class="addform" hidden>
+        <input id="addName" type="text" placeholder="Name" maxlength="24" required aria-label="Shortcut name">
+        <input id="addUrl" type="url" placeholder="https://example.com" required aria-label="Shortcut URL">
+        <button type="submit">Add</button>
+        <button type="button" id="addCancel">Cancel</button>
+      </form>
+    </section>
+
+    <p class="focusline">
+      <span class="focus-label">Today&rsquo;s focus</span>
+      <input id="focusInput" type="text" maxlength="80" placeholder="What matters most today?" aria-label="Today's focus">
+    </p>
+  </main>
+
+  <footer class="foot">vesper &middot; no tracking &middot; everything here stays on this device</footer>
+  <script src="app.js" defer></script>
+</body>
+</html>

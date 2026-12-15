@@ -1,0 +1,69 @@
+name: CI
+
+# Cheap checks that run on every relevant push/PR. No Firefox build here:
+# a syntax error in the new-tab page should fail in seconds, not hours.
+on:
+  push:
+    paths: ["custom/**", "scripts/apply-vesper.sh", ".github/workflows/ci.yml"]
+  pull_request:
+    paths: ["custom/**", "scripts/apply-vesper.sh", ".github/workflows/ci.yml"]
+  workflow_dispatch:
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: JS syntax + HTML/JS id contract
+        shell: bash
+        run: |
+          node --check custom/newtab/app.js
+          python3 - <<'PY'
+          import re, pathlib
+          html = pathlib.Path("custom/newtab/index.html").read_text()
+          js = pathlib.Path("custom/newtab/app.js").read_text()
+          for el in re.findall(r'getElementById\("([^"]+)"\)', js):
+              assert f'id="{el}"' in html, f"app.js references missing id: {el}"
+          for needle in ("duckduckgo.com", "stars", "tiles", "searchInput"):
+              assert needle in html, f"index.html missing: {needle}"
+          print("newtab contract OK")
+          PY
+
+      - name: CSS sanity (balanced braces)
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          for p in ("custom/newtab/style.css", "custom/theme/userChrome.css"):
+              t = pathlib.Path(p).read_text()
+              assert t.count("{") == t.count("}"), f"unbalanced braces in {p}"
+              print(p, "OK")
+          PY
+
+      - name: Shell syntax
+        shell: bash
+        run: sh -n scripts/apply-vesper.sh
+
+      - name: Apply script against a mock patched tree (idempotency included)
+        shell: bash
+        run: |
+          MOCK=$(mktemp -d)
+          mkdir -p "$MOCK/lw" "$MOCK/browser/config"
+          printf '# mock root moz.build\nDIRS += ["lw"]\n' > "$MOCK/moz.build"
+          printf '// mock librewolf.cfg\n' > "$MOCK/lw/librewolf.cfg"
+          printf 'ac_add_options --enable-application=browser\n' > "$MOCK/mozconfig"
+          printf '162.0.1-1' > "$MOCK/browser/config/version_display.txt"
+          sh scripts/apply-vesper.sh "$MOCK"
+          test -f "$MOCK/vesper-newtab/index.html"
+          test -f "$MOCK/vesper-newtab/moz.build"
+          test -f "$MOCK/vesper-theme/userChrome.css"
+          grep -q 'vesper-newtab' "$MOCK/moz.build"
+          grep -q 'VESPER-NEW-TAB' "$MOCK/lw/librewolf.cfg"
+          grep -q 'with-ccache' "$MOCK/mozconfig"
+          grep -q 'Vesper' "$MOCK/browser/config/version_display.txt"
+          sh scripts/apply-vesper.sh "$MOCK"   # second run must be a no-op
+          [ "$(grep -c 'VESPER-NEW-TAB' "$MOCK/lw/librewolf.cfg")" = "1" ]
+          [ "$(grep -c 'vesper-newtab' "$MOCK/moz.build")" = "1" ]
+          echo "apply-vesper mock test OK"

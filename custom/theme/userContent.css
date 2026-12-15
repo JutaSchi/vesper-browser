@@ -1,0 +1,6 @@
+/* Vesper userContent theme: gentler about:/preferences pages.
+   Kept deliberately tiny — page CSS churns upstream every release. */
+@-moz-document url(about:preferences), url(about:addons), url(about:config) {
+  body { letter-spacing: .01em; }
+  .card, .container-box { border-radius: 14px !important; }
+}

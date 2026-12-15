@@ -1,0 +1,75 @@
+name: Sync upstream LibreWolf
+
+# Weekly: compare our Makefile VERSION with codeberg.org/librewolf/source.
+# New release => branch + PR. It never merges itself: a human (or the
+# tagged build) confirms the Vesper layer still applies cleanly.
+on:
+  schedule:
+    - cron: "17 5 * * 1"   # Mondays 05:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check for a newer LibreWolf release
+        id: check
+        shell: bash
+        run: |
+          git remote add upstream https://codeberg.org/librewolf/source.git || git remote set-url upstream https://codeberg.org/librewolf/source.git
+          git fetch upstream --tags --quiet
+          ours=$(sed -n 's/^VERSION = //p' Makefile | head -1)
+          theirs=$(git show upstream/main:Makefile | sed -n 's/^VERSION = //p' | head -1)
+          echo "ours=$ours upstream=$theirs"
+          echo "ours=$ours" >> "$GITHUB_OUTPUT"
+          echo "theirs=$theirs" >> "$GITHUB_OUTPUT"
+          if [ "$ours" = "$theirs" ]; then echo "update=false" >> "$GITHUB_OUTPUT";
+          else echo "update=true" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Open sync PR
+        if: steps.check.outputs.update == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          THEIRS: ${{ steps.check.outputs.theirs }}
+          OURS: ${{ steps.check.outputs.ours }}
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          BRANCH="sync/upstream-$THEIRS"
+          if gh pr list --head "$BRANCH" --state open --json number --jq 'length' | grep -qv '^0$'; then
+            echo "PR for $BRANCH already open"; exit 0
+          fi
+          git checkout -b "$BRANCH"
+          if ! git merge --no-ff upstream/main -m "Sync LibreWolf $OURS -> $THEIRS"; then
+            git merge --abort || true
+            git checkout -b "sync/conflict-$THEIRS" 2>/dev/null || git checkout "sync/conflict-$THEIRS"
+            printf '# Upstream sync conflict\n\nLibreWolf %s -> %s did not merge cleanly.\nResolve manually, then re-run apply-vesper checks.\n' "$OURS" "$THEIRS" > SYNC-CONFLICT.md
+            git add SYNC-CONFLICT.md && git commit -m "Sync conflict from LibreWolf $THEIRS (needs manual resolution)"
+            git push origin "sync/conflict-$THEIRS"
+            gh pr create --head "sync/conflict-$THEIRS" --title "Sync conflict: LibreWolf $THEIRS" \
+              --body "The automatic merge of codeberg.org/librewolf/source (\`$OURS\` -> \`$THEIRS\`) hit conflicts. '/SYNC-CONFLICT.md' on that branch has details. Resolve, run \`ci.yml\`, then dispatch \`build-linux.yml\` before merging." || true
+            exit 0
+          fi
+          git push origin "$BRANCH"
+          gh pr create --head "$BRANCH" --title "Sync LibreWolf $OURS -> $THEIRS" \
+            --body "Upstream (codeberg.org/librewolf/source) moved \`$OURS\` -> \`$THEIRS\` and merged cleanly. Before merging: confirm CI is green, then dispatch **Build Linux** once to verify the Vesper layer packages correctly (\`vesper-newtab/index.html\` in the tarball)."
+
+      - name: Summary
+        if: always()
+        shell: bash
+        run: |
+          if [ "${{ steps.check.outputs.update }}" = "true" ]; then
+            echo "New upstream: ${{ steps.check.outputs.ours }} -> ${{ steps.check.outputs.theirs }} (PR opened or already open)"
+          else
+            echo "Already on latest LibreWolf (${{ steps.check.outputs.ours }})"
+          fi >> "$GITHUB_STEP_SUMMARY"

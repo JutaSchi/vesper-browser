@@ -1,3 +1,23 @@
+# 🌙 Vesper Browser
+
+An independent, rebranded **LibreWolf** fork with an animated home tab and a
+modern UI, built entirely in GitHub Actions — nothing compiles on your PC,
+and upstream LibreWolf is synced weekly (see [VESPER.md](./VESPER.md)).
+
+**Custom layer:** `custom/newtab/` (animated aurora home tab) ·
+`custom/theme/` (floating pill UI) · `scripts/apply-vesper.sh` (applies it
+in CI after LibreWolf's patches). Upstream files in this repo are never
+edited by Vesper, so a new LibreWolf release is just a merge + PR.
+
+Download a build from [Releases](../../releases), or trigger
+**Actions → Build Linux** to compile one yourself on GitHub's runners.
+
+> MPL-2.0 · Not affiliated with LibreWolf or Mozilla · binary/app-id still
+> `librewolf` in v1 (display rebrand only — see VESPER.md roadmap).
+
+---
+### Upstream LibreWolf README follows
+
 <div align="center">
 
 <img width="256" height="256" src="./themes/browser/branding/librewolf/content/about-logo.svg" alt="LibreWolf Logo"/>

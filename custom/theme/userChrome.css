@@ -1,0 +1,71 @@
+/* Vesper browser-chrome theme (userChrome.css)
+   Modern, floating tabs + pill address bar. Unknown selectors are
+   simply ignored by Firefox, so upstream UI changes degrade this
+   gracefully instead of breaking the browser. */
+
+:root {
+  --vesper-accent: #8b7cff;
+  --vesper-accent2: #38e1c6;
+  --vesper-radius: 14px;
+  --vesper-tab-radius: 999px;
+  --vesper-ease: cubic-bezier(.22, .9, .3, 1);
+}
+
+#navigator-toolbox {
+  background: linear-gradient(180deg, rgba(20, 22, 44, .92), rgba(20, 22, 44, .82)) !important;
+  backdrop-filter: blur(18px) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, .08) !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .35) !important;
+}
+
+/* floating pill tabs */
+.tabbrowser-tab {
+  padding-inline: 3px !important;
+}
+.tabbrowser-tab > .tab-stack > .tab-background {
+  border-radius: var(--vesper-tab-radius) !important;
+  border: 1px solid transparent !important;
+  transition: background .18s var(--vesper-ease), transform .18s var(--vesper-ease) !important;
+}
+.tabbrowser-tab:hover > .tab-stack > .tab-background {
+  background: rgba(255, 255, 255, .09) !important;
+}
+.tabbrowser-tab[selected="true"] > .tab-stack > .tab-background {
+  background: linear-gradient(120deg, rgba(139, 124, 255, .38), rgba(56, 225, 198, .30)) !important;
+  border-color: rgba(255, 255, 255, .22) !important;
+  box-shadow: 0 6px 18px rgba(80, 70, 220, .35) !important;
+}
+.tabbrowser-tab .tab-close-button { border-radius: 50% !important; transition: background .15s var(--vesper-ease) !important; }
+.tabbrowser-tab .tab-close-button:hover { background: rgba(255, 92, 138, .55) !important; }
+
+/* pill address bar */
+#nav-bar { padding: 8px 12px 10px !important; }
+#urlbar {
+  border-radius: 999px !important;
+  border: 1px solid rgba(255, 255, 255, .14) !important;
+  background: rgba(255, 255, 255, .07) !important;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .30) !important;
+  transition: box-shadow .18s var(--vesper-ease), border-color .18s var(--vesper-ease) !important;
+}
+#urlbar-background { border-radius: 999px !important; }
+#urlbar[focused="true"] {
+  border-color: var(--vesper-accent2) !important;
+  box-shadow: 0 0 0 4px rgba(56, 225, 198, .15), 0 12px 30px rgba(0, 0, 0, .35) !important;
+}
+#urlbar-results { border-radius: 18px !important; overflow: hidden; }
+
+/* round every toolbar button, lift on hover */
+.toolbarbutton-1, .toolbarbutton-icon { border-radius: 50% !important; }
+.toolbarbutton-1:hover { transform: translateY(-1px); }
+.toolbarbutton-1 { transition: transform .16s var(--vesper-ease), background .16s var(--vesper-ease) !important; }
+
+/* menus + panels: soft corners */
+menupopup, .panel-arrowcontent { border-radius: var(--vesper-radius) !important; }
+
+/* add-tab button refinement */
+#tabs-newtab-button { border-radius: 50% !important; transition: transform .16s var(--vesper-ease) !important; }
+#tabs-newtab-button:hover { transform: scale(1.12) rotate(90deg); }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
