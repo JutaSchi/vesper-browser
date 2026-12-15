@@ -50,11 +50,12 @@ jobs:
         shell: bash
         run: |
           MOCK=$(mktemp -d)
-          mkdir -p "$MOCK/lw" "$MOCK/browser/config"
+          mkdir -p "$MOCK/lw" "$MOCK/browser/config" "$MOCK/toolkit/locales/en-US/chrome/global"
           printf '# mock root moz.build\nDIRS += ["lw"]\n' > "$MOCK/moz.build"
           printf '// mock librewolf.cfg\n' > "$MOCK/lw/librewolf.cfg"
           printf 'ac_add_options --enable-application=browser\n' > "$MOCK/mozconfig"
-          printf '162.0.1-1' > "$MOCK/browser/config/version_display.txt"
+          printf 'LibreWolf 162.0.1-1' > "$MOCK/browser/config/version_display.txt"
+          printf 'LibreWolf dialog text\n' > "$MOCK/toolkit/locales/en-US/chrome/global/appstrings.properties"
           sh scripts/apply-vesper.sh "$MOCK"
           test -f "$MOCK/vesper-newtab/index.html"
           test -f "$MOCK/vesper-newtab/moz.build"
@@ -63,6 +64,7 @@ jobs:
           grep -q 'VESPER-NEW-TAB' "$MOCK/lw/librewolf.cfg"
           grep -q 'with-ccache' "$MOCK/mozconfig"
           grep -q 'Vesper' "$MOCK/browser/config/version_display.txt"
+          grep -q 'Vesper' "$MOCK/toolkit/locales/en-US/chrome/global/appstrings.properties"
           sh scripts/apply-vesper.sh "$MOCK"   # second run must be a no-op
           [ "$(grep -c 'VESPER-NEW-TAB' "$MOCK/lw/librewolf.cfg")" = "1" ]
           [ "$(grep -c 'vesper-newtab' "$MOCK/moz.build")" = "1" ]
