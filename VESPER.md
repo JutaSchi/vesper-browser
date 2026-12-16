@@ -37,7 +37,7 @@ sync/upstream-<version>  ──PR──▶  main  ──tag vesper-*──▶  G
 
 | Piece | Where | What |
 |---|---|---|
-| Animated home tab | `custom/newtab/` | Aurora blobs + drifting starfield canvas, clock/greeting/date, glass search pill (DuckDuckGo), editable shortcut tiles + today's focus — all state in `localStorage`, zero network requests, respects `prefers-reduced-motion` and has a motion toggle |
+| Animated home tab | `custom/newtab/` | Aurora blobs + drifting starfield canvas, clock/greeting/date, glass search pill (DuckDuckGo), editable shortcut tiles + today's focus — all state in `localStorage`, zero network requests (strict CSP: `default-src 'none'`, own script/style only), respects `prefers-reduced-motion`, motion toggle, and three background themes (aurora/dawn/mono, ◐ button) |
 | New-tab wiring | `custom/vesper.cfg` | Computes the installed page's `file://` URL from `CurProcD`, sets `AboutNewTab.newTabURL` (post-Firefox-136 `ChromeUtils.importESModule(...)` API) and the startup homepage; any failure falls back to the stock tab |
 | Modern UI theme | `custom/theme/` | `userChrome.css`: floating pill tabs, pill address bar, glass toolbox, soft menus, reduced-motion guard. Pre-seeded for new profiles via `defaults/profile/chrome`; `toolkit.legacyUserProfileCustomizations.stylesheets` enabled so it also applies to existing profiles that carry a copy |
 | Display rebrand | apply script | `version_display.txt` + appstrings `LibreWolf → Vesper` |
@@ -47,8 +47,20 @@ sync/upstream-<version>  ──PR──▶  main  ──tag vesper-*──▶  G
 Everything happens on GitHub (public repo ⇒ standard runners are free
 and unlimited; job hard limit 6 h):
 
+- **Actions → Preflight** — cheap gate (~10–20 min, no compiling):
+  fetches Firefox, applies LibreWolf + Vesper patches, runs
+  `mach configure`. Always run this first after an upstream bump.
 - **Actions → Build Linux → Run workflow** — full compile (~2–4 h),
-  downloads the tarball artifact `vesper-linux-x86_64`.
+  downloads the tarball artifact `vesper-linux-x86_64`. Manual dispatch
+  requires ticking the *Confirm full multi-hour build* box.
+
+**Budget guardrails (keep them):** this repo is public and uses only
+standard runners (`ubuntu-24.04`), which GitHub bills at $0. Never
+switch any workflow to a `*-large` runner (billed even on public repos).
+As a backstop, set **Settings → Billing → Spending limits → Actions**
+to **$0** on the account/org — then even a mistaken workflow edit
+cannot charge anything. (That toggle is web-UI only; no API/token here
+can set it.)
 - **Tag `vesper-<version>`** — same build, plus a GitHub Release.
 - **Pull requests** — only `ci.yml` runs: JS/CSS/shell checks and a mock
   apply-script test (seconds). The expensive build never runs per-PR.

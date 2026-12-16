@@ -9,6 +9,8 @@ and upstream LibreWolf is synced weekly (see [VESPER.md](./VESPER.md)).
 in CI after LibreWolf's patches). Upstream files in this repo are never
 edited by Vesper, so a new LibreWolf release is just a merge + PR.
 
+![Vesper new-tab page: aurora background, clock, search pill and shortcut tiles](./docs/newtab.jpg)
+
 Download a build from [Releases](../../releases), or trigger
 **Actions → Build Linux** to compile one yourself on GitHub's runners.
 

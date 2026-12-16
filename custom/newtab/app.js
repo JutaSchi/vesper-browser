@@ -2,11 +2,7 @@
    no chrome APIs, no network calls, no tracking. State lives in localStorage. */
 (function () {
   "use strict";
-  var LS = { shortcuts: "vesper.shortcuts.v1", focus: "vesper.focus.v1", motion: "vesper.motion.v1" };
-  var GRADIENTS = [
-    ["#6d5cff", "#38e1c6"], ["#ff5c8a", "#ffb35c"], ["#2f9bff", "#8b7cff"],
-    ["#12b981", "#38e1c6"], ["#f2542d", "#ff5c8a"], ["#7c5cff", "#2f9bff"]
-  ];
+  var LS = { shortcuts: "vesper.shortcuts.v1", focus: "vesper.focus.v1", motion: "vesper.motion.v1", theme: "vesper.theme.v1" };
   var DEFAULTS = [
     ["YouTube", "https://www.youtube.com"], ["GitHub", "https://github.com"],
     ["Reddit", "https://www.reddit.com"], ["Wikipedia", "https://www.wikipedia.org"],
@@ -49,11 +45,10 @@
 
   function render() {
     tilesEl.innerHTML = shortcuts.map(function (s, i) {
-      var g = GRADIENTS[i % GRADIENTS.length];
       var label = esc(s[0]), url = esc(s[1]);
       return '<a class="tile" href="' + url + '" title="' + url + '">' +
         '<button type="button" class="del" data-del="' + i + '" aria-label="Remove ' + label + '">×</button>' +
-        '<span class="glyph" style="background:linear-gradient(135deg,' + g[0] + ',' + g[1] + ')">' +
+        '<span class="glyph g' + (i % 6) + '">' +
         esc((s[0] || "?").trim().charAt(0).toUpperCase()) + '</span>' +
         '<span class="name">' + label + '</span></a>';
     }).join("");
@@ -112,6 +107,22 @@
   applyMotion(motionOn);
   motionBtn.addEventListener("click", function () {
     motionOn = !motionOn; save(LS.motion, motionOn); applyMotion(motionOn);
+  });
+
+  /* background themes: aurora / dawn / mono, stored locally */
+  var THEMES = ["aurora", "dawn", "mono"];
+  var themeBtn = document.getElementById("themeToggle");
+  var theme = load(LS.theme, "aurora");
+  if (THEMES.indexOf(theme) < 0) theme = "aurora";
+  function applyTheme(name) {
+    document.body.setAttribute("data-theme", name);
+    themeBtn.textContent = "◐ " + name;
+    themeBtn.title = "Background: " + name + " (click to change)";
+  }
+  applyTheme(theme);
+  themeBtn.addEventListener("click", function () {
+    theme = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length];
+    save(LS.theme, theme); applyTheme(theme);
   });
 
   var canvas = document.getElementById("stars"), ctx = canvas.getContext("2d"), stars = [];

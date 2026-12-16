@@ -1,0 +1,88 @@
+name: Preflight
+
+# Cheap gate before any full build: fetch Firefox, apply LibreWolf's
+# patches AND the Vesper layer, then run `mach configure` to prove the
+# moz.build / mozconfig changes parse. No compiling. ~10-20 min on a
+# standard runner (free on this public repo). Run this first whenever
+# upstream moves; only dispatch the full Build Linux build after it passes.
+#
+# STANDARD RUNNERS ONLY: never switch to *-large runners (billed even
+# on public repos). See the $0 Actions spending limit in VESPER.md.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "Makefile"
+      - "assets/**"
+      - "patches/**"
+      - "scripts/**"
+      - "settings/**"
+      - "custom/**"
+      - "themes/**"
+      - ".github/workflows/preflight.yml"
+      - ".github/workflows/build-linux.yml"
+  pull_request:
+    paths:
+      - "Makefile"
+      - "assets/**"
+      - "patches/**"
+      - "scripts/**"
+      - "settings/**"
+      - "custom/**"
+      - "themes/**"
+      - ".github/workflows/preflight.yml"
+      - ".github/workflows/build-linux.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: preflight-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  preflight:
+    runs-on: ubuntu-24.04   # standard runner only, never *-large
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free disk space and add swap
+        shell: bash
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /usr/share/swift /opt/ghc \
+                     "$AGENT_TOOLSDIRECTORY"/Ruby "$AGENT_TOOLSDIRECTORY"/CodeQL 2>/dev/null || true
+          sudo apt-get clean || true
+          sudo fallocate -l 16G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile || true
+          df -h / && free -h
+
+      - name: Install build dependencies
+        shell: bash
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends \
+            git curl wget xz-utils pigz patch make python3 python3-pip file jq ccache
+
+      - name: Bootstrap (fetch Firefox, apply LibreWolf patches)
+        shell: bash
+        run: make bootstrap
+
+      - name: Apply Vesper layer
+        shell: bash
+        run: |
+          LW="librewolf-$(make version)-$(make release)"
+          echo "LW dir: $LW"
+          sh scripts/apply-vesper.sh "$LW"
+          test -f "$LW/vesper-newtab/index.html"
+          test -f "$LW/vesper-newtab/moz.build"
+          test -f "$LW/vesper-theme/userChrome.css"
+          grep -q 'vesper-newtab' "$LW/moz.build"
+          grep -q 'VESPER-NEW-TAB' "$LW/lw/librewolf.cfg"
+          echo "tree checks OK"
+
+      - name: Configure (proves moz.build/mozconfig parse)
+        shell: bash
+        run: |
+          LW="librewolf-$(make version)-$(make release)"
+          cd "$LW" && ./mach configure 2>&1 | tail -20
+          echo "configure OK -- safe to dispatch the full Build Linux workflow"

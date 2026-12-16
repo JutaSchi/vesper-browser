@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; form-action 'self' https://duckduckgo.com; base-uri 'none'">
 <title>New Tab</title>
 <link rel="stylesheet" href="style.css">
 </head>
@@ -13,7 +14,10 @@
 
   <header class="topbar">
     <span class="brand"><span class="moon" aria-hidden="true"></span> vesper</span>
-    <button id="animToggle" class="ghostbtn" type="button" title="Toggle animation">✦ motion</button>
+    <span class="topbar-actions">
+      <button id="themeToggle" class="ghostbtn" type="button" title="Background: aurora (click to change)">◐ aurora</button>
+      <button id="animToggle" class="ghostbtn" type="button" title="Toggle animation">✦ motion</button>
+    </span>
   </header>
 
   <main class="center">

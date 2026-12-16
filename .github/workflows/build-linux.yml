@@ -2,9 +2,21 @@ name: Build Linux
 
 # Full Firefox compile. Runs ONLY on manual dispatch or on a
 # `vesper-*` release tag -- never on every push (see ci.yml for the
-# cheap per-PR checks). Public repo => standard runners are free.
+# cheap per-PR checks, and preflight.yml before spending hours here).
+# Public repo => standard runners are free.
+#
+# BUDGET GUARDS: standard runners only -- never use *-large runners
+# (billed even on public repos). Manual dispatch additionally requires
+# ticking the confirm box below. Keep the account Actions spending
+# limit at $0 (Settings > Billing) as the backstop -- see VESPER.md.
 on:
   workflow_dispatch:
+    inputs:
+      confirm:
+        description: "Confirm full multi-hour build (standard runner; preflight should have passed first)"
+        required: true
+        type: boolean
+        default: false
   push:
     tags: ["vesper-*"]
 
@@ -20,6 +32,13 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 330   # hard limit is 360 on hosted runners
     steps:
+      - name: Confirm manual dispatch
+        if: github.event_name == 'workflow_dispatch' && !inputs.confirm
+        shell: bash
+        run: |
+          echo "::error::Refusing to start a multi-hour build: tick the 'Confirm full multi-hour build' box when dispatching (and run Preflight first)."
+          exit 1
+
       - uses: actions/checkout@v4
 
       - name: Free disk space and add swap (Firefox is huge; the LTO link OOMs without swap)

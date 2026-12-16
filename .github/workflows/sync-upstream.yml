@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   sync:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-24.04   # standard runner only (free on public repos); never *-large
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4

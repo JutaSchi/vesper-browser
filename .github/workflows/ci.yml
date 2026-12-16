@@ -26,8 +26,15 @@ jobs:
           js = pathlib.Path("custom/newtab/app.js").read_text()
           for el in re.findall(r'getElementById\("([^"]+)"\)', js):
               assert f'id="{el}"' in html, f"app.js references missing id: {el}"
-          for needle in ("duckduckgo.com", "stars", "tiles", "searchInput"):
+          for needle in ("duckduckgo.com", "stars", "tiles", "searchInput", "themeToggle"):
               assert needle in html, f"index.html missing: {needle}"
+          assert "default-src 'none'" in html, "strict CSP missing from index.html"
+          assert 'style="background' not in js, "inline styles would be blocked by the CSP"
+          css = pathlib.Path("custom/newtab/style.css").read_text()
+          for t in ("dawn", "mono"):
+              assert f'data-theme="{t}"' in css, f"missing {t} theme in style.css"
+          assert ".addform[hidden]" in css, "hidden add-form would override display:flex"
+          assert "vesper.theme.v1" in js, "theme persistence missing in app.js"
           print("newtab contract OK")
           PY
 
